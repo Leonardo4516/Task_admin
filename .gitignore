@@ -18,7 +18,7 @@ dependency-reduced-pom.xml
 # IDE - IntelliJ IDEA
 .idea/
 *.iml
-out/
+/out/
 
 # IDE - Eclipse
 .classpath
