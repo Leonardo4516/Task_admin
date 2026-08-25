@@ -8,12 +8,12 @@ import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
@@ -86,7 +86,9 @@ public class DashboardController {
             updateLabel("mem-used", String.format("%.1f GB", snapshot.memory().usedGigabytes()));
             updateLabel("mem-total", String.format("%.1f GB", snapshot.memory().totalGigabytes()));
 
-            updateLabel("timestamp", snapshot.timestamp().format(DateTimeFormatter.ofPattern("HH:mm:ss")));
+            updateLabel("timestamp", snapshot.timestamp()
+                .atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("HH:mm:ss")));
 
             // Actualizar partículas según uso de CPU
             particleBackground.setActivityLevel(snapshot.cpu().usagePercent() / 30.0);

@@ -36,7 +36,7 @@ public class OshiSystemMetricsAdapter implements SystemMetricsProvider {
         this.os = systemInfo.getOperatingSystem();
         this.processor = systemInfo.getHardware().getProcessor();
         this.memory = systemInfo.getHardware().getMemory();
-        this.prevProcessorTicks = processor.getProcessorLoadTicks();
+        this.prevProcessorTicks = processor.getSystemCpuLoadTicks();
         this.prevTotalTicks = calculateTotalTicks(prevProcessorTicks);
     }
 
@@ -59,15 +59,17 @@ public class OshiSystemMetricsAdapter implements SystemMetricsProvider {
 
     @Override
     public List<ProcessInfo> getTopProcesses(int topN) {
-        List<OSProcess> procs = os.getProcesses(0);
+        List<OSProcess> procs = os.getProcesses(List.of());
         return procs.stream()
-            .filter(p -> p.getState() != OSProcess.State.IDLE)
-            .sorted(Comparator.comparingDouble(OSProcess::getProcessCpuLoad).reversed())
+            .filter(p -> p.getState() != OSProcess.State.SLEEPING
+                      && p.getState() != OSProcess.State.STOPPED
+                      && p.getState() != OSProcess.State.ZOMBIE)
+            .sorted(Comparator.comparingDouble(OSProcess::getProcessCpuLoadCumulative).reversed())
             .limit(topN)
             .map(p -> new ProcessInfo(
                 p.getProcessID(),
                 p.getName(),
-                Math.max(0, p.getProcessCpuLoad() * 100),
+                Math.max(0, p.getProcessCpuLoadCumulative() * 100),
                 p.getResidentSetSize() > 0
                     ? (double) p.getResidentSetSize() / memory.getTotal() * 100
                     : 0.0,
@@ -77,7 +79,7 @@ public class OshiSystemMetricsAdapter implements SystemMetricsProvider {
     }
 
     private CpuMetric collectCpu() {
-        long[] currentTicks = processor.getProcessorLoadTicks();
+        long[] currentTicks = processor.getSystemCpuLoadTicks();
         long currentTotal = calculateTotalTicks(currentTicks);
 
         double load = 0;
@@ -115,8 +117,6 @@ public class OshiSystemMetricsAdapter implements SystemMetricsProvider {
         for (HWDiskStore diskStore : systemInfo.getHardware().getDiskStores()) {
             long total = diskStore.getSize();
             if (total > 0) {
-                // OSHI no da espacio usado/ disponible por disco directamente,
-                // usamos la información de particiones si está disponible
                 disks.add(new DiskMetric(
                     diskStore.getName(),
                     diskStore.getModel(),
