@@ -1,4 +1,5 @@
-package com.dashboard.components;
+// infrastructure/adapter/in/javafx/components — Componente visual reutilizable (fondo de partículas)
+package com.dashboard.infrastructure.adapter.in.javafx.components;
 
 import javafx.animation.AnimationTimer;
 import javafx.scene.canvas.Canvas;
@@ -26,14 +27,12 @@ public class ParticleBackground extends Canvas {
     private final Random random = new Random();
     private AnimationTimer timer;
 
-    // Multiplicador de velocidad/actividad, pensado para conectarse a metricas reales despues
     private double activityLevel = 1.0;
 
     public ParticleBackground(double width, double height) {
         super(width, height);
         initParticles(width, height);
 
-        // Que el canvas se redimensione junto con la ventana
         widthProperty().addListener((obs, oldVal, newVal) -> draw());
         heightProperty().addListener((obs, oldVal, newVal) -> draw());
     }
@@ -63,10 +62,6 @@ public class ParticleBackground extends Canvas {
         if (timer != null) timer.stop();
     }
 
-    /**
-     * Ajusta que tan "activo" se ve el fondo (0.5 = calmado, 2.0 = agitado).
-     * Pensado para llamarse con el % de uso de CPU u otra metrica en vivo.
-     */
     public void setActivityLevel(double level) {
         this.activityLevel = Math.max(0.3, Math.min(level, 3.0));
     }
@@ -87,7 +82,6 @@ public class ParticleBackground extends Canvas {
         GraphicsContext gc = getGraphicsContext2D();
         gc.clearRect(0, 0, getWidth(), getHeight());
 
-        // Lineas de conexion entre particulas cercanas
         for (int i = 0; i < particles.size(); i++) {
             Particle a = particles.get(i);
             for (int j = i + 1; j < particles.size(); j++) {
@@ -102,7 +96,6 @@ public class ParticleBackground extends Canvas {
             }
         }
 
-        // Puntos de las particulas
         gc.setFill(PARTICLE_COLOR);
         for (Particle p : particles) {
             gc.fillOval(p.x - 1.5, p.y - 1.5, 3, 3);
